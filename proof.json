@@ -1,0 +1,32 @@
+{
+  "network": "testnet",
+  "treasury": "GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI",
+  "donors": [
+    "GCHRPHRR2FNSVTTDUSNOCJDIJVUES464NVATYGD6W55MZFG7IXYVJ2WK",
+    "GDPEO4VBUHUQHC6GYU37HCEMP2TYJIBXSRZIYBZKEJNMY7C2YQ2RY6QN"
+  ],
+  "donations": [
+    {
+      "donor": "GCHRPHRR2FNSVTTDUSNOCJDIJVUES464NVATYGD6W55MZFG7IXYVJ2WK",
+      "campaignId": "majlis-renovation",
+      "amount": "25",
+      "txHash": "3a0d66aa47f991b1afc3e83e7da356e5c7a936ec565261f8c4a7e6bd920df0d6",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3a0d66aa47f991b1afc3e83e7da356e5c7a936ec565261f8c4a7e6bd920df0d6"
+    },
+    {
+      "donor": "GDPEO4VBUHUQHC6GYU37HCEMP2TYJIBXSRZIYBZKEJNMY7C2YQ2RY6QN",
+      "campaignId": "majlis-renovation",
+      "amount": "40.5",
+      "txHash": "0fbb9714eab6d8df918fba2935ec65e23bdb4e55e6d8e2dd889d501205f58758",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/0fbb9714eab6d8df918fba2935ec65e23bdb4e55e6d8e2dd889d501205f58758"
+    },
+    {
+      "donor": "GCHRPHRR2FNSVTTDUSNOCJDIJVUES464NVATYGD6W55MZFG7IXYVJ2WK",
+      "campaignId": "orphan-iftar",
+      "amount": "12.25",
+      "txHash": "cfb477c27825f8f77049a13e5428349f85106bd00b8f1d06c7fc031e57e06039",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/cfb477c27825f8f77049a13e5428349f85106bd00b8f1d06c7fc031e57e06039"
+    }
+  ],
+  "seededAt": "2026-12-21T16:47:57.706Z"
+}

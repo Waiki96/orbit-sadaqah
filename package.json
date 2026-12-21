@@ -1,0 +1,16 @@
+{
+  "name": "orbit-sadaqah",
+  "version": "1.0.0",
+  "description": "Transparent community donation ledger on Stellar testnet",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test",
+    "seed": "node scripts/seed-testnet.mjs"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.1.0"
+  },
+  "engines": { "node": ">=18" }
+}

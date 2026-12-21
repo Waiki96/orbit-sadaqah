@@ -1,0 +1,16 @@
+[
+  {
+    "id": "majlis-renovation",
+    "title": "Majlis Ta'lim Renovation",
+    "description": "Renovating the community prayer and study hall roof before the rainy season. Every donation is recorded on Stellar so contributors can audit the fund without asking the committee for a report.",
+    "goalXlm": 500,
+    "treasury": "GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI"
+  },
+  {
+    "id": "orphan-iftar",
+    "title": "Orphan Iftar Fund",
+    "description": "Daily iftar meals for orphaned children during Ramadan, run by the neighbourhood committee. One treasury, separate memo, fully separate accounting.",
+    "goalXlm": 200,
+    "treasury": "GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI"
+  }
+]
