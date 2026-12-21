@@ -2,6 +2,9 @@
 
 **Community fundraising where every donation is public by default.**
 
+**Live demo (no install): https://waiki96.github.io/orbit-sadaqah/** — reads
+the seeded testnet donations straight from Horizon in your browser.
+
 In Indonesia, a huge amount of charitable money moves through community committees —
 majlis ta'lim (study halls), mosque renovations, orphan funds, disaster relief —
 collected in cash or bank transfers, and reported back (if at all) as a screenshot

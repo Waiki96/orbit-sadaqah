@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OrbitSadaqah — Transparent Community Donations on Stellar</title>
+<style>
+  :root { --bg:#0b1020; --card:#151b33; --ink:#eef1ff; --muted:#9aa6cc; --accent:#2ee6a8; --accent2:#ffb454; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:radial-gradient(1000px 500px at 80% -10%,#1d2a5e,var(--bg)); color:var(--ink); }
+  header { max-width:960px; margin:0 auto; padding:48px 20px 8px; }
+  h1 { font-size:2.2rem; margin:0 0 8px; }
+  h1 .orbit { color:var(--accent); }
+  .tagline { color:var(--muted); max-width:640px; line-height:1.55; }
+  .badge { display:inline-block; border:1px solid var(--accent); color:var(--accent); border-radius:999px; padding:2px 10px; font-size:.8rem; margin-bottom:14px; }
+  main { max-width:960px; margin:0 auto; padding:20px; display:grid; gap:20px; }
+  .card { background:var(--card); border:1px solid #26305c; border-radius:16px; padding:22px; }
+  .card h2 { margin:0 0 4px; font-size:1.3rem; }
+  .desc { color:var(--muted); line-height:1.5; margin:0 0 16px; }
+  .bar { height:14px; background:#0d1330; border-radius:999px; overflow:hidden; }
+  .fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .6s; }
+  .stats { display:flex; gap:24px; flex-wrap:wrap; margin:14px 0; }
+  .stat b { display:block; font-size:1.25rem; }
+  .stat span { color:var(--muted); font-size:.85rem; }
+  table { width:100%; border-collapse:collapse; font-size:.92rem; }
+  th,td { text-align:left; padding:8px 6px; border-top:1px solid #26305c; }
+  th { color:var(--muted); font-weight:600; border-top:none; }
+  a { color:var(--accent); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .treasury { font-family:ui-monospace,monospace; font-size:.78rem; color:var(--muted); word-break:break-all; }
+  .donate { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  input { background:#0d1330; border:1px solid #26305c; color:var(--ink); border-radius:10px; padding:10px 12px; width:150px; }
+  button { background:var(--accent); color:#06281c; border:0; border-radius:10px; padding:10px 18px; font-weight:700; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .note { color:var(--muted); font-size:.85rem; }
+  footer { max-width:960px; margin:0 auto; padding:8px 20px 48px; color:var(--muted); font-size:.88rem; line-height:1.6; }
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Stellar Testnet · Live from Horizon</span>
+  <h1><span class="orbit">Orbit</span>Sadaqah</h1>
+  <p class="tagline">Community fundraising where every donation is public by default.
+  Each campaign has a Stellar treasury account; donations carry a campaign memo,
+  and this page reads them straight from the ledger — no screenshots, no trust-me spreadsheets.
+  Anyone can verify every rupiah-equivalent down to the transaction.</p>
+</header>
+<main id="campaigns"><p class="note">Loading campaigns from Horizon…</p></main>
+<footer>
+  Demo on Stellar <b>testnet</b> — XLM here has no monetary value. Donor addresses are
+  truncated for privacy; full transactions are one click away on the explorer.
+  Built for Stellar Hacks: Full Orbit.
+</footer>
+<script>
+// Static live demo: no server. Reads payments + memos straight from
+// Stellar testnet Horizon in the browser, same aggregation rules as src/lib.js.
+const CAMPAIGNS = [
+  { id:"majlis-renovation", title:"Majlis Ta'lim Renovation", goalXlm:500,
+    description:"Renovating the community prayer and study hall roof before the rainy season. Every donation is recorded on Stellar so contributors can audit the fund without asking the committee for a report.",
+    treasury:"GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI" },
+  { id:"orphan-iftar", title:"Orphan Iftar Fund", goalXlm:200,
+    description:"Daily iftar meals for orphaned children during Ramadan, run by the neighbourhood committee. One treasury, separate memo, fully separate accounting.",
+    treasury:"GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI" },
+];
+const HORIZON = "https://horizon-testnet.stellar.org";
+const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 7 });
+const short = (a) => a.slice(0,4) + "…" + a.slice(-4);
+
+async function fetchRecords(treasury) {
+  const res = await fetch(`${HORIZON}/accounts/${treasury}/payments?limit=200&order=desc`);
+  if (!res.ok) throw new Error("Horizon HTTP " + res.status);
+  const payments = (await res.json())._embedded.records
+    .filter(p => p.type === "payment" && p.asset_type === "native" && p.to === treasury);
+  return Promise.all(payments.map(async (p) => {
+    const tx = await (await fetch(p._links.transaction.href)).json();
+    return { from:p.from, amount:Number(p.amount),
+             memo: tx.memo_type === "text" ? tx.memo : null,
+             txHash:p.transaction_hash, createdAt:p.created_at };
+  }));
+}
+
+async function load() {
+  const main = document.getElementById("campaigns");
+  try {
+    const records = await fetchRecords(CAMPAIGNS[0].treasury);
+    main.innerHTML = CAMPAIGNS.map((c) => {
+      const donations = records.filter(r => r.memo === "OSD:" + c.id)
+        .sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const total = donations.reduce((s,d) => s + d.amount, 0);
+      const donors = new Set(donations.map(d => d.from)).size;
+      const pct = Math.min(100, Math.round(total / c.goalXlm * 1000) / 10);
+      return `<section class="card">
+        <h2>${c.title}</h2><p class="desc">${c.description}</p>
+        <div class="bar"><div class="fill" style="width:${pct}%"></div></div>
+        <div class="stats">
+          <div class="stat"><b>${fmt(total)} XLM</b><span>raised of ${fmt(c.goalXlm)} XLM goal (${pct}%)</span></div>
+          <div class="stat"><b>${donations.length}</b><span>donations</span></div>
+          <div class="stat"><b>${donors}</b><span>unique donors</span></div>
+        </div>
+        <p class="treasury">Treasury: <a href="https://stellar.expert/explorer/testnet/account/${c.treasury}" target="_blank" rel="noopener">${c.treasury}</a><br/>Memo for this campaign: <b>OSD:${c.id}</b></p>
+        ${donations.length ? `<table><thead><tr><th>Donor</th><th>Amount</th><th>When</th><th>Proof</th></tr></thead>
+          <tbody>${donations.map(d => `<tr><td title="${d.from}">${short(d.from)}</td><td>${fmt(d.amount)} XLM</td>
+            <td>${new Date(d.createdAt).toLocaleString()}</td>
+            <td><a href="https://stellar.expert/explorer/testnet/tx/${d.txHash}" target="_blank" rel="noopener">tx ↗</a></td></tr>`).join("")}</tbody></table>`
+          : `<p class="note">No donations yet — be the first.</p>`}
+        <p class="note">Try it: send testnet XLM to the treasury from any Stellar wallet with memo <b>OSD:${c.id}</b>, then refresh — your donation appears here, read straight from Horizon. No server, no database.</p>
+      </section>`;
+    }).join("");
+  } catch (err) {
+    main.innerHTML = `<p class="note">Could not reach Horizon: ${err.message}</p>`;
+  }
+}
+load();
+</script>
+</body>
+</html>
