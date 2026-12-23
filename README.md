@@ -1,3 +1,5 @@
+![OrbitSadaqah — Transparent Community Donations on Stellar](docs/cover.webp)
+
 # OrbitSadaqah — Transparent Community Donations on Stellar
 
 **Community fundraising where every donation is public by default.**
