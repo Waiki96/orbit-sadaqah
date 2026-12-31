@@ -89,8 +89,11 @@ Transparency page ◀── Horizon API (payments + tx memos) ──────
 - `src/stellar.js` — Horizon reads (payments joined with transaction memos)
   and donation submission via `@stellar/stellar-sdk`.
 - `src/server.js` — zero-framework Node HTTP server: static page +
-  `GET /api/campaigns` + `POST /api/donate` (demo donor only).
+  `GET /api/campaigns`, `GET /api/campaigns/<id>.csv` (audit export),
+  `GET /healthz`, `POST /api/donate` (demo donor only).
 - `campaigns.json` — campaign definitions (id, title, goal, treasury).
+- `scripts/verify-proof.mjs` — read-only checker: every `proof.json` claim
+  re-verified against live Horizon (recipient, donor, amount, memo).
 - `scripts/seed-testnet.mjs` — reproducible testnet setup via Friendbot.
   Secret keys are written outside the repo with mode 600, never committed.
 
