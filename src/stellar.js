@@ -32,20 +32,26 @@ export async function fetchDonationRecords(treasuryAddress, limit = 200) {
     .order("desc")
     .call();
 
-  const records = [];
-  for (const p of payments.records) {
-    if (p.type !== "payment" || p.asset_type !== "native") continue;
-    if (p.to !== treasuryAddress) continue;
-    const tx = await p.transaction();
-    records.push({
-      from: p.from,
-      amount: p.amount,
-      memo: tx.memo_type === "text" ? tx.memo : null,
-      txHash: p.transaction_hash,
-      createdAt: p.created_at,
-    });
-  }
-  return records;
+  const incoming = payments.records.filter(
+    (p) =>
+      p.type === "payment" &&
+      p.asset_type === "native" &&
+      p.to === treasuryAddress,
+  );
+  // Join memos in parallel; sequential awaits made the page crawl as
+  // donation count grew.
+  return Promise.all(
+    incoming.map(async (p) => {
+      const tx = await p.transaction();
+      return {
+        from: p.from,
+        amount: p.amount,
+        memo: tx.memo_type === "text" ? tx.memo : null,
+        txHash: p.transaction_hash,
+        createdAt: p.created_at,
+      };
+    }),
+  );
 }
 
 /** Send a testnet donation from a donor keypair to a campaign treasury. */

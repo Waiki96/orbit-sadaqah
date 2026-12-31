@@ -7,7 +7,12 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { aggregateDonations, validateCampaign, parseAmount } from "./lib.js";
+import {
+  aggregateDonations,
+  validateCampaign,
+  parseAmount,
+  donationsToCsv,
+} from "./lib.js";
 import { fetchDonationRecords, sendDonation, EXPLORER_TX } from "./stellar.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -23,8 +28,22 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+// Campaigns sharing one treasury share one Horizon read per request.
+const recordsCache = new Map();
+function recordsFor(treasury) {
+  if (!recordsCache.has(treasury)) {
+    recordsCache.set(
+      treasury,
+      fetchDonationRecords(treasury).finally(() =>
+        setTimeout(() => recordsCache.delete(treasury), 15_000),
+      ),
+    );
+  }
+  return recordsCache.get(treasury);
+}
+
 async function campaignView(campaign) {
-  const records = await fetchDonationRecords(campaign.treasury);
+  const records = await recordsFor(campaign.treasury);
   const agg = aggregateDonations(records, campaign.id, campaign.goalXlm);
   return {
     ...campaign,
@@ -45,6 +64,22 @@ const server = createServer(async (req, res) => {
       return res.end(html);
     }
 
+    if (url.pathname === "/healthz") {
+      return json(res, 200, { ok: true, network: "testnet" });
+    }
+
+    const csvMatch = url.pathname.match(/^\/api\/campaigns\/([a-z0-9-]+)\.csv$/);
+    if (csvMatch && req.method === "GET") {
+      const campaign = campaigns.find((c) => c.id === csvMatch[1]);
+      if (!campaign) return json(res, 404, { error: "unknown campaign" });
+      const view = await campaignView(campaign);
+      res.writeHead(200, {
+        "content-type": "text/csv; charset=utf-8",
+        "content-disposition": `attachment; filename="${campaign.id}-donations.csv"`,
+      });
+      return res.end(donationsToCsv(campaign.id, view.donations));
+    }
+
     if (url.pathname === "/api/campaigns" && req.method === "GET") {
       const views = [];
       for (const c of campaigns) views.push(await campaignView(c));
@@ -59,8 +94,17 @@ const server = createServer(async (req, res) => {
         });
       }
       let body = "";
-      for await (const chunk of req) body += chunk;
-      const { campaignId, amount } = JSON.parse(body || "{}");
+      for await (const chunk of req) {
+        body += chunk;
+        if (body.length > 16_384) return json(res, 413, { error: "body too large" });
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(body || "{}");
+      } catch {
+        return json(res, 400, { error: "invalid JSON" });
+      }
+      const { campaignId, amount } = parsed;
       const campaign = campaigns.find((c) => c.id === campaignId);
       if (!campaign) return json(res, 404, { error: "unknown campaign" });
       const result = await sendDonation({

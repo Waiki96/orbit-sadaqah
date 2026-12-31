@@ -98,3 +98,12 @@ export function validateCampaign(c) {
   }
   return c;
 }
+
+/** Render one campaign's donations as CSV for committee/auditor records. */
+export function donationsToCsv(campaignId, donations) {
+  const esc = (v) => `"${String(v).replaceAll('"', '""')}"`;
+  const rows = donations.map((d) =>
+    [campaignId, d.createdAt, d.from, d.amount, d.txHash].map(esc).join(","),
+  );
+  return ["campaign,created_at,donor,amount_xlm,tx_hash", ...rows].join("\n") + "\n";
+}

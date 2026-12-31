@@ -7,6 +7,21 @@
 **Live demo (no install): https://waiki96.github.io/orbit-sadaqah/** — reads
 the seeded testnet donations straight from Horizon in your browser.
 
+| Verify it yourself | |
+|---|---|
+| Live demo | https://waiki96.github.io/orbit-sadaqah/ |
+| DoraHacks build | https://dorahacks.io/build/55829 |
+| Run locally | `npm install && npm start` → http://localhost:3000 |
+| Unit tests | `npm test` (10 tests, offline) |
+| Check every on-chain claim | `npm run verify` — re-reads [`proof.json`](proof.json) against live Horizon and fails loudly on any mismatch |
+| Treasury (testnet) | [`GD5OY5OR…VPUPEI`](https://stellar.expert/explorer/testnet/account/GD5OY5ORBYUOU4L5B4XN5DCDTAA6X2MBWR2WN3IQ3HUZWLUIKEVPUPEI) |
+| Audit export | `GET /api/campaigns/<campaign-id>.csv` on the local server |
+
+All of this project — code, demo, seeded testnet donations — was built during
+the Stellar Hacks: Full Orbit submission period (21–31 Dec 2026); there is no
+pre-existing codebase underneath it. The only third-party dependency is
+`@stellar/stellar-sdk`.
+
 In Indonesia, a huge amount of charitable money moves through community committees —
 majlis ta'lim (study halls), mosque renovations, orphan funds, disaster relief —
 collected in cash or bank transfers, and reported back (if at all) as a screenshot
@@ -45,7 +60,8 @@ No build step, no database, one dependency (`@stellar/stellar-sdk`).
 Optional extras:
 
 ```bash
-npm test          # unit tests (memo codec, amount parsing, aggregation)
+npm test          # unit tests (memo codec, amount parsing, aggregation, CSV)
+npm run verify    # verify proof.json against live testnet Horizon (read-only)
 npm run seed      # create YOUR OWN testnet treasury + donors via Friendbot,
                   # send 3 sample donations, rewrite campaigns.json/proof.json
 

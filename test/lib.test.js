@@ -79,3 +79,15 @@ test("validateCampaign accepts a well-formed campaign", () => {
   assert.throws(() => validateCampaign({ ...c, treasury: "not-an-address" }));
   assert.throws(() => validateCampaign({ ...c, goalXlm: 0 }));
 });
+
+import { donationsToCsv } from "../src/lib.js";
+
+test("donationsToCsv emits a header and one quoted row per donation", () => {
+  const csv = donationsToCsv("majlis", [
+    { from: "GAAA", amount: 25, txHash: "h1", createdAt: "2026-12-21T10:00:00Z" },
+  ]);
+  assert.equal(
+    csv,
+    'campaign,created_at,donor,amount_xlm,tx_hash\n"majlis","2026-12-21T10:00:00Z","GAAA","25","h1"\n',
+  );
+});

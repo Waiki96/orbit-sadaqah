@@ -7,10 +7,18 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "seed": "node scripts/seed-testnet.mjs"
+    "seed": "node scripts/seed-testnet.mjs",
+    "verify": "node scripts/verify-proof.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^13.1.0"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://waiki96.github.io/orbit-sadaqah/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Waiki96/orbit-sadaqah.git"
+  }
 }
